@@ -1,0 +1,24 @@
+html, body { height: 100%; margin: 0; padding: 0; overflow: hidden; background: #0e1525 }
+
+/* El lienzo ocupa toda la ventana, con la proporción (ancho / alto) limitada entre 1,6 y 2,1. Por debajo de 1,6 los botones de la
+   barra superior se pisan y por encima de 2,1 la guía de algoritmos tapa «Escanear». En ventanas con otra forma quedan franjas
+   arriba y abajo (si son más estrechas) o a los lados (si son más anchas). */
+#unity-container { position: fixed; top: 0; right: 0; bottom: 0; left: 0; display: flex; align-items: center; justify-content: center; background: #0e1525 }
+#unity-canvas {
+  display: block; background: #172138;
+  width: min(100vw, 210vh); height: min(100vh, 62.5vw);
+  /* En el móvil, «dvh» descuenta la barra de direcciones; los navegadores que no lo entienden se quedan con la línea anterior */
+  width: min(100vw, 210dvh); height: min(100dvh, 62.5vw);
+}
+
+/* Pantalla de carga: logo y barra de progreso sobre el lienzo */
+#unity-loading-bar { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); display: none; text-align: center }
+#unity-logo { display: block; width: 300px; max-width: 70vw; height: auto; margin: 0 auto }
+#unity-progress-bar-empty { width: 220px; height: 8px; margin: 20px auto 0; background: #2b3a5c; border-radius: 4px; overflow: hidden }
+#unity-progress-bar-full { width: 0%; height: 100%; background: #f58220 }
+
+/* Abajo a la izquierda: es la esquina que la app deja libre (abajo a la derecha está «Escanear»). Aparece al terminar de cargar */
+#unity-fullscreen-button { position: absolute; left: 8px; bottom: 8px; display: none; align-items: center; justify-content: center; width: 34px; height: 34px; padding: 0; border: 0; border-radius: 6px; background: rgba(14, 21, 37, 0.6); color: #ffffff; cursor: pointer }
+#unity-fullscreen-button:hover { color: #f58220 }
+
+#unity-warning { position: absolute; left: 50%; top: 5%; transform: translate(-50%); background: white; padding: 10px; display: none }

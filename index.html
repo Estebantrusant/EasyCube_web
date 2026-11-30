@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>EasyCube</title>
+    <link rel="icon" type="image/png" href="TemplateData/favicon.png">
+    <link rel="stylesheet" href="TemplateData/style.css">
+  </head>
+  <body>
+    <div id="unity-container">
+      <canvas id="unity-canvas" width="960" height="600" tabindex="-1"></canvas>
+      <div id="unity-loading-bar">
+        <img id="unity-logo" src="TemplateData/logo.png" alt="EasyCube">
+        <div id="unity-progress-bar-empty">
+          <div id="unity-progress-bar-full"></div>
+        </div>
+      </div>
+      <div id="unity-warning"></div>
+      <button type="button" id="unity-fullscreen-button" title="Pantalla completa / Fullscreen" aria-label="Pantalla completa / Fullscreen">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+          <path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/>
+        </svg>
+      </button>
+    </div>
+    <script>
+      var canvas = document.querySelector("#unity-canvas");
+
+      // Mensajes de Unity sobre el lienzo: los errores se quedan y el resto desaparece a los 5 segundos
+      function unityShowBanner(msg, type) {
+        var warningBanner = document.querySelector("#unity-warning");
+        function updateBannerVisibility() {
+          warningBanner.style.display = warningBanner.children.length ? 'block' : 'none';
+        }
+        var div = document.createElement('div');
+        div.innerHTML = msg;
+        warningBanner.appendChild(div);
+        if (type == 'error') div.style = 'background: red; padding: 10px;';
+        else {
+          if (type == 'warning') div.style = 'background: yellow; padding: 10px;';
+          setTimeout(function() {
+            warningBanner.removeChild(div);
+            updateBannerVisibility();
+          }, 5000);
+        }
+        updateBannerVisibility();
+      }
+
+      var buildUrl = "Build";
+      var loaderUrl = buildUrl + "/Web.loader.js";
+      var config = {
+        arguments: [],
+        dataUrl: buildUrl + "/Web.data.unityweb",
+        frameworkUrl: buildUrl + "/Web.framework.js.unityweb",
+        codeUrl: buildUrl + "/Web.wasm.unityweb",
+        streamingAssetsUrl: "StreamingAssets",
+        companyName: "EasyCube",
+        productName: "EasyCube",
+        productVersion: "1.0",
+        showBanner: unityShowBanner,
+      };
+
+      // El tamaño del lienzo en la página lo pone style.css; Unity ajusta solo la resolución a ese tamaño
+      document.querySelector("#unity-loading-bar").style.display = "block";
+
+      var script = document.createElement("script");
+      script.src = loaderUrl;
+      script.onload = () => {
+        createUnityInstance(canvas, config, (progress) => {
+          document.querySelector("#unity-progress-bar-full").style.width = 100 * progress + "%";
+        }).then((unityInstance) => {
+          document.querySelector("#unity-loading-bar").style.display = "none";
+          var botonCompleta = document.querySelector("#unity-fullscreen-button");
+          botonCompleta.style.display = "flex";
+          botonCompleta.onclick = () => {
+            // Se amplía el contenedor y no solo el lienzo: así en pantalla completa se mantienen los límites de proporción de
+            // style.css (y el mismo botón sirve para salir). Donde no se pueda, se usa la pantalla completa de Unity.
+            var contenedor = document.querySelector("#unity-container");
+            if (document.fullscreenElement) document.exitFullscreen();
+            else if (contenedor.requestFullscreen) contenedor.requestFullscreen();
+            else unityInstance.SetFullscreen(1);
+          };
+        }).catch((message) => {
+          alert(message);
+        });
+      };
+
+      document.body.appendChild(script);
+    </script>
+  </body>
+</html>

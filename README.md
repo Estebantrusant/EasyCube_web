@@ -2,6 +2,8 @@
 
 Aplicación web para aprender a resolver un cubo 3x3 desde cero, por capas, con un cubo virtual. Está en español e inglés.
 
+**[▶ Pruébala en el navegador](https://estebantrusant.github.io/EasyCube_web/)** (pensada para usar con ratón).
+
 Es la versión web del Trabajo de Fin de Grado de Esteban Trujillo (Grado en Ingeniería Informática, Universidad de Las Palmas de Gran Canaria).
 
 Este repositorio es para publicar la versión compilada de la web.
